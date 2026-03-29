@@ -1,28 +1,50 @@
-console.log("Frontend Loaded ✅");
+console.log("Frontend Ready ✅");
 
-// Add Data
+// ================= ADD DATA =================
 function addData() {
     const name = document.getElementById("name").value;
     const age = document.getElementById("age").value;
     const course = document.getElementById("course").value;
+    const email = document.getElementById("email").value;
+
+    // 🔍 Validation
+    if (!name || !age || !course || !email) {
+        alert("Please fill all fields ⚠️");
+        return;
+    }
 
     fetch("/add", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ name, age, course })
+        body: JSON.stringify({ name, age, course, email })
     })
     .then(res => res.json())
     .then(data => {
-        console.log(data);
-        loadData();
-        clearFields();
+        alert(data.message);
+
+        // ✅ If success → instantly update UI
+        if (data.message.includes("Successfully")) {
+            const table = document.getElementById("tableBody");
+
+            const newRow = `
+                <tr>
+                    <td>${name}</td>
+                    <td>${age}</td>
+                    <td>${course}</td>
+                    <td>${email}</td>
+                </tr>
+            `;
+
+            table.innerHTML += newRow;
+            clearFields();
+        }
     })
     .catch(err => console.log("Error:", err));
 }
 
-// Load Data
+// ================= LOAD DATA =================
 function loadData() {
     fetch("/get")
     .then(res => res.json())
@@ -33,9 +55,10 @@ function loadData() {
         data.forEach(item => {
             const row = `
                 <tr>
-                    <td>${item.name}</td>
-                    <td>${item.age}</td>
-                    <td>${item.course}</td>
+                    <td>${item.name || ""}</td>
+                    <td>${item.age || ""}</td>
+                    <td>${item.course || ""}</td>
+                    <td>${item.email || ""}</td>
                 </tr>
             `;
             table.innerHTML += row;
@@ -44,7 +67,7 @@ function loadData() {
     .catch(err => console.log("Error:", err));
 }
 
-// Search
+// ================= SEARCH =================
 function searchData() {
     const input = document.getElementById("search").value.toLowerCase();
     const rows = document.querySelectorAll("#tableBody tr");
@@ -55,12 +78,13 @@ function searchData() {
     });
 }
 
-// Clear
+// ================= CLEAR FIELDS =================
 function clearFields() {
     document.getElementById("name").value = "";
     document.getElementById("age").value = "";
     document.getElementById("course").value = "";
+    document.getElementById("email").value = ""; // ✅ fixed
 }
 
-// Load on start
+// ================= LOAD ON START =================
 loadData();
